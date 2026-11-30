@@ -21,3 +21,5 @@ dependencies = [
 dev = [
     "ruff>=0.17.3",
 ]
+[tool.ruff]
+extend-exclude = ["alembic/versions"]
