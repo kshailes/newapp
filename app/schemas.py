@@ -2,14 +2,11 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.models import Note
-
 
 class NoteCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(min_length=1, max_length=250)
     description: str = Field(min_length=1)
-    user_id: int
 
 
 class NoteRead(BaseModel):
@@ -36,6 +33,7 @@ class NoteUpdate(BaseModel):
             raise ValueError("can not be null")
         return v
 
+
 class UserWithNotes(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -43,12 +41,19 @@ class UserWithNotes(BaseModel):
     email: str
     notes: list[NoteRead]
 
+
 class UserCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     name: str
     email: str
     phone: str | None = None
     password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, email: str):
+        return email.strip().lower()
+
 
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
